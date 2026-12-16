@@ -8,7 +8,8 @@ Fica na RAIZ do repositório portal_emendas_federais. Rode:
 Etapas:
  1. git pull — sincroniza com o GitHub antes de mexer em qualquer arquivo.
  2. scripts/atualizar_bases.py — gera datas.xlsx e as planilhas da pasta upload a partir de
-    EMENDAS_FEDERAIS.xlsx e de "Dados Emendas - ATUALIZADO <data>.xlsx" (se estiverem na pasta upload).
+    Emendas_Federais.xlsx (base completa do SIAFI, filtrada pelos códigos SIAFI da consulta) e de
+    "Dados Emendas - ATUALIZADO <data>.xlsx" (se estiverem na pasta upload).
  3. scripts/atualizar_links.py — preenche a coluna Link (Inteiro Teor) de dados_gerais_emendas.xlsx
     e confere as bases.
  4. Apaga os arquivos de origem (só se as etapas 2 e 3 deram certo).
@@ -103,6 +104,7 @@ def main():
 
     # 5) Commit e push
     if not usar_git:
+        atualizar_bases.imprimir_avisos()
         print("\nConcluído (sem envio ao GitHub).")
         return
 
@@ -111,6 +113,7 @@ def main():
     status = git("status", "--porcelain", mostrar=False).stdout.strip()
     if not status:
         print("  Nenhuma alteração para enviar (tudo já estava igual ao GitHub).")
+        atualizar_bases.imprimir_avisos()
         print("\nConcluído.")
         return
     print("  Alterações:")
@@ -124,6 +127,7 @@ def main():
         if git("pull", "--rebase").returncode != 0 or git("push").returncode != 0:
             sys.exit("Falha no git push. O commit foi feito localmente; resolva e rode 'git push'.")
     print("  GitHub atualizado. A automação do repositório vai gerar os CSV e publicar os dados.")
+    atualizar_bases.imprimir_avisos()
     print("\nConcluído.")
 
 
